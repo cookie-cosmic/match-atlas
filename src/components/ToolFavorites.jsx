@@ -41,3 +41,38 @@ export default function ToolFavorites({event,manage=false}){
  <div className="favorite-grid">{tools.map(tool=><article key={tool.to}><button className="favorite-open" onClick={()=>go(tool.to)}><strong>{tool.label}</strong><small>{tool.hint}</small></button><button className="favorite-pin" aria-label={(pins.includes(tool.to)?'Unpin ':'Pin ')+tool.label} aria-pressed={pins.includes(tool.to)} onClick={()=>toggle(tool.to)}>{pins.includes(tool.to)?'★':'☆'}</button></article>)}</div>
  </section>
 }
+
+// A discoverable directory backed by the same permission-aware index as Search and Pins.
+// This adds an entry point only: it never invents tools, changes feature flags or restores retired routes.
+const TOOL_GROUPS = [
+  ['Compete', ['home', 'match-day', 'match-day?view=brief', 'kiosk']],
+  ['Scout & teams', ['intelligence?tab=teams', 'intelligence?tab=notes', 'intelligence?tab=lab', 'intelligence?tab=analytics', 'intelligence?tab=strategy']],
+  ['Strategy', ['simulation?tab=field', 'simulation?tab=match', 'simulation?tab=strategy', 'simulation?tab=alliance', 'tournaments']],
+  ['Events & resources', ['events', 'events?section=rules', 'settings', 'owner', 'events?section=archive']]
+]
+export function ToolDirectory({event}) {
+  const access = useAccess()
+  const [pins,toggle] = useToolPins()
+  const [query,setQuery] = useState('')
+  const [group,setGroup] = useState('All')
+  const allowed = TOOL_INDEX.filter(tool => toolAllowed(tool,access))
+  const q = query.trim().toLowerCase()
+  const groups = TOOL_GROUPS.map(([label, paths]) => ({label, tools: allowed.filter(tool => paths.includes(tool.to))})).filter(item=>item.tools.length)
+  const visible = groups.filter(item=>group==='All'||item.label===group).map(item=>({...item,tools:item.tools.filter(tool=>!q||`${tool.label} ${tool.hint}`.toLowerCase().includes(q))})).filter(item=>item.tools.length)
+  const count = visible.reduce((n,item)=>n+item.tools.length,0)
+  function open(path) {
+    navigate(path+(event&&!path.includes('event=')?(path.includes('?')?'&':'?')+'event='+encodeURIComponent(event):''))
+  }
+  return <details className="atlas-directory">
+    <summary><div><span className="atlas-kicker">Tool directory</span><strong>Browse all {allowed.length} available tools</strong><small>Find exactly what you need, without hunting through tabs.</small></div><span className="atlas-directory-arrow" aria-hidden="true">⌄</span></summary>
+    <div className="atlas-directory-body">
+      <label className="atlas-directory-search"><span>Find a tool</span><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search by feature or task…" /></label>
+      <div className="atlas-filter" role="group" aria-label="Tool category">
+        {['All',...groups.map(item=>item.label)].map(label=><button key={label} type="button" aria-pressed={group===label} onClick={()=>setGroup(label)}>{label}</button>)}
+      </div>
+      <p className="tiny dim" role="status">{count} {count===1?'tool':'tools'} shown</p>
+      {!count&&<p className="small dim">No tools match. Clear your search or choose another category.</p>}
+      {visible.map(item=><section key={item.label} className="atlas-directory-group"><h3>{item.label}</h3><div className="favorite-grid">{item.tools.map(tool=><article key={tool.to}><button className="favorite-open" onClick={()=>open(tool.to)}><strong>{tool.label}</strong><small>{tool.hint}</small></button><button className="favorite-pin" aria-label={(pins.includes(tool.to)?'Unpin ':'Pin ')+tool.label} aria-pressed={pins.includes(tool.to)} onClick={()=>toggle(tool.to)}>{pins.includes(tool.to)?'★':'☆'}</button></article>)}</div></section>)}
+    </div>
+  </details>
+}

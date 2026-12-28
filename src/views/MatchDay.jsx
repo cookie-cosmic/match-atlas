@@ -156,25 +156,26 @@ export function NextUp({ insight, upcoming, workspaceReady, sku, can, go, team }
           </div>
         </div>
         <div className="next-up-side">
-          <div className="alliance-line">
-            <Badge tone={n.alliance === 'red' ? 'red' : 'blue'}>your alliance</Badge>
-            <strong className="mono">{team}</strong>
-            {n.partners?.length ? <span className="small dim">+ {n.partners.join(', ')}</span> : <span className="small dim">· solo</span>}
+          <div className="atlas-alliance-row atlas-alliance-your">
+            <span className="atlas-alliance-label">Your alliance · {n.alliance === 'red' ? 'Red' : 'Blue'}</span>
+            <strong className="atlas-alliance-teams">{[team,...(n.partners || [])].join(' + ')}{!n.partners?.length && ' · solo'}</strong>
           </div>
-          <div className="alliance-line">
-            <span className="tiny dim">vs</span>
-            <span className="mono small">{n.opponents?.join(', ') || '—'}</span>
+          <div className="atlas-alliance-row atlas-alliance-opponents">
+            <span className="atlas-alliance-label">Opponents · {n.alliance === 'red' ? 'Blue' : 'Red'}</span>
+            <strong className="atlas-alliance-teams">{n.opponents?.join(' + ') || '—'}</strong>
           </div>
           <div className="tiny dim" style={{ marginTop: 8 }}>
             {insight.basis?.note || 'Estimated from the published schedule and posted results — not a live field clock.'}
           </div>
-          <div className="row" style={{ gap: 6, marginTop: 10 }}>
-            {can('simulation') && <Btn size="sm" onClick={() => go(strategyLink({ sku, side: n.alliance, match: { key: n.key, red: n.alliance === 'red' ? [team, ...(n.partners || [])] : n.opponents, blue: n.alliance === 'blue' ? [team, ...(n.partners || [])] : n.opponents } }))}>Generate Strategy</Btn>}
-            <Btn size="sm" onClick={() => go(`match-day?event=${encodeURIComponent(sku)}&tab=matches&view=${can('matchIntelligence') ? 'brief' : 'overview'}`)}>
+          <div className="atlas-brief-actions">
+            <Btn variant="primary" block className="atlas-main-action" onClick={() => go(`match-day?event=${encodeURIComponent(sku)}&tab=matches&view=${can('matchIntelligence') ? 'brief' : 'overview'}`)}>
               {can('matchIntelligence') ? 'Match briefing' : 'Match details'}
             </Btn>
+            <div className="row atlas-secondary-actions">
+            {can('simulation') && <Btn size="sm" onClick={() => go(strategyLink({ sku, side: n.alliance, match: { key: n.key, red: n.alliance === 'red' ? [team, ...(n.partners || [])] : n.opponents, blue: n.alliance === 'blue' ? [team, ...(n.partners || [])] : n.opponents } }))}>Generate Strategy</Btn>}
             {can('simulation') && <Btn size="sm" onClick={() => go(`tournaments?event=${encodeURIComponent(sku)}`)}>Tournament outlook</Btn>}
             <Btn size="sm" variant="ghost" onClick={() => go(`match-day?event=${encodeURIComponent(sku)}&tab=schedule`)}>Schedule</Btn>
+            </div>
           </div>
         </div>
       </section>

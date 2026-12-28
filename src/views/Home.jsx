@@ -10,5 +10,6 @@ import { useAccess } from '../access/AccessContext.jsx'
  */
 export default function Home({ query }) {
   const { isTeam, isOwner } = useAccess()
-  return <><p className="tiny dim"><a href="/guides/override-lab-team-guide.pdf" target="_blank" rel="noreferrer">Team field guide (PDF)</a> · Data collection, match preparation, field planning and kiosk setup.</p>{!isTeam && !isOwner ? <PublicHome /> : <Dashboard query={query} />}</>
+  const guide = <p className="tiny dim atlas-field-guide"><a href="/guides/override-lab-team-guide.pdf" target="_blank" rel="noreferrer">Team field guide (PDF)</a> · Data collection, match preparation, field planning and kiosk setup.</p>
+  return !isTeam && !isOwner ? <>{guide}<PublicHome /></> : <><Dashboard query={query} />{guide}</>
 }

@@ -5,7 +5,7 @@ import { peekTeam } from '../team/store.js'
 import { Badge, Btn, Card, Empty, ErrorBox, Loading, Stat, Table } from '../components/ui.jsx'
 import Icon from '../components/Icons.jsx'
 import { navigate } from '../router.js'
-import ToolFavorites from '../components/ToolFavorites.jsx'
+import ToolFavorites, { ToolDirectory, TOOL_INDEX, toolAllowed } from '../components/ToolFavorites.jsx'
 import { NextUp } from './MatchDay.jsx'
 import { useAccess } from '../access/AccessContext.jsx'
 import { useApi, fmt, jpost } from '../api.js'
@@ -51,13 +51,13 @@ function insights(profile) {
     strengths.push(`${profile.wins} outright wins in ${profile.matches} completed matches (${Math.round(outright * 100)}%).`)
   }
   if (profile.ceiling != null && profile.avgScore != null && profile.ceiling > profile.avgScore * 1.3) {
-    strengths.push(`The alliance has reached ${fmt(profile.ceiling)} points at the 90th percentile, well above its ${fmt(profile.avgScore)} average.`)
+    strengths.push(`Strong matches reach around ${fmt(profile.ceiling)} alliance points (top 10%), compared with the ${fmt(profile.avgScore)} average.`)
   }
   if (profile.avgMargin != null && profile.avgMargin < 0) {
     improvements.push(`Average margin is ${fmt(profile.avgMargin)} points across ${profile.matches} matches; the alliance is being out-scored more often than not.`)
   }
   if (profile.cv != null && profile.cv > 0.28) {
-    improvements.push(`Match-to-match spread is high (CV ${fmt(profile.cv, 2)}): alliance scores have ranged from about ${fmt(profile.floor)} to ${fmt(profile.ceiling)}.`)
+    improvements.push(`Alliance scores are inconsistent: the middle 80% are between ${fmt(profile.floor)} and ${fmt(profile.ceiling)} points. Focus scouting and practice on what changes between matches.`)
   }
   if (profile.avgMargin != null && profile.avgMargin >= 0) {
     strengths.push(`The alliance outscores opponents by ${fmt(profile.avgMargin)} points per match on average.`)
@@ -67,7 +67,7 @@ function insights(profile) {
     const recent = profile.form.slice(0, 3)
     const older = profile.form.slice(3)
     const diff = avg(recent) - avg(older)
-    trends.push(`Last three alliances averaged ${fmt(avg(recent))} points; the earlier ${older.length} averaged ${fmt(avg(older))} (${diff >= 0 ? '+' : ''}${fmt(diff)}).`)
+    trends.push(`In the last three matches, the alliance averaged ${fmt(avg(recent))} points; the previous ${older.length} averaged ${fmt(avg(older))} (${diff >= 0 ? '+' : ''}${fmt(diff)}).`)
   }
   const limits = []
   limits.push(`Based on ${profile.matches} completed matches with published scores${profile.season ? ` in ${profile.season}` : ''}.`)
@@ -106,9 +106,10 @@ function MatchChart({ form = [] }) {
 
 export default function Dashboard({ query }) {
   const { active } = useTeam()
-  const { can } = useAccess()
+  const access = useAccess()
+  const { can } = access
   const sku = query?.get('event') || null
-  const { data: insight } = useApi(sku && active ? `/api/workspace/schedule/insight?sku=${encodeURIComponent(sku)}` : null)
+  const { data: insight, loading: insightLoading, error: insightError } = useApi(sku && active ? `/api/workspace/schedule/insight?sku=${encodeURIComponent(sku)}` : null)
   const [opening, setOpening] = useState(false)
   const [openError, setOpenError] = useState(null)
   const history = useTeamHistory(active?.number)
@@ -134,6 +135,9 @@ export default function Dashboard({ query }) {
   const latest = profile?.events?.[0] || events?.completed?.[0] || null
   const insightsAll = insights(profile)
   const adjusted = profile?.matches ? (profile.wins + 0.5 * profile.ties) / profile.matches : null
+  const hasNextMatch = Boolean(sku && insight?.available && insight.match)
+  const quick = QUICK.filter(([to]) => { const tool = TOOL_INDEX.find(item => item.to === to); return !tool || toolAllowed(tool, access) })
+  const goWithEvent = (to) => navigate(to + (sku && !to.includes('event=') ? `${to.includes('?') ? '&' : '?'}event=${encodeURIComponent(sku)}` : ''))
   const openNext = async (destination) => {
     if (!next?.sku) return navigate('events')
     if (opening) return
@@ -155,31 +159,8 @@ export default function Dashboard({ query }) {
     }
   }
 
-  return (
-    <div className="dash">
-      <section className="team-head">
-        <div className="team-id">
-          <span className="team-mark" aria-hidden="true">{active.number.slice(-1)}</span>
-          <div>
-            <h2>
-              {active.number}
-              {active.name ? <span className="dim"> · {active.name}</span> : null}
-            </h2>
-            <p className="muted small">
-              {[active.org, place(active)].filter(Boolean).join(' · ') || 'Organisation not published'}
-            </p>
-          </div>
-        </div>
-        <div className="team-tags">
-          <Badge>{active.seasonLabel}</Badge>
-          {active.verified ? <Badge tone="good">official record</Badge> : <Badge tone="warn">number only</Badge>}
-          {active.seasonStatus === 'none' && <Badge tone="warn">no events this season</Badge>}
-        </div>
-      </section>
-
-      {sku && <NextUp insight={insight} workspaceReady={true} sku={sku} can={can} go={navigate} team={active.number} />}
-      <ToolFavorites event={sku} />
-      <div className="dash-top">
+  const eventPanel = (
+      <div className="dash-top atlas-hero">
         <section className={`next-event ${next ? '' : 'is-empty'}`}>
           <div className="eyebrow">Next registered tournament</div>
           {next ? (
@@ -192,7 +173,7 @@ export default function Dashboard({ query }) {
                 <Badge tone="warn">{next.status || 'upcoming'}</Badge>
               </div>
               <div className="row" style={{ marginTop: 12 }}>
-                <Btn size="sm" variant="primary" disabled={opening} onClick={() => openNext('match-day')}>{opening ? 'Opening...' : 'Event details'}</Btn>
+                <Btn className="atlas-main-action" variant="primary" disabled={opening} onClick={() => openNext('match-day')}>{opening ? 'Opening...' : 'Open Match Day'}</Btn>
                 <Btn size="sm" variant="ghost" disabled={opening} onClick={() => openNext('kiosk')}>
                   Match-day kiosk
                 </Btn>
@@ -219,8 +200,8 @@ export default function Dashboard({ query }) {
         </section>
 
         <section className="quick-strip" aria-label="Quick actions">
-          {QUICK.map(([to, icon, label, sub]) => (
-            <button key={to} type="button" className="quick-compact" onClick={() => navigate(to)}>
+          {quick.map(([to, icon, label, sub]) => (
+            <button key={to} type="button" className="quick-compact" onClick={() => goWithEvent(to)}>
               <Icon name={icon} size={17} />
               <span>
                 <strong>{label}</strong>
@@ -230,7 +211,41 @@ export default function Dashboard({ query }) {
           ))}
         </section>
       </div>
+  )
 
+  return (
+    <div className="dash">
+      <section className="team-head">
+        <div className="team-id">
+          <span className="team-mark" aria-hidden="true">{active.number.slice(-1)}</span>
+          <div>
+            <div className="atlas-kicker">Mission control</div>
+            <h2>
+              {active.number}
+              {active.name ? <span className="dim"> · {active.name}</span> : null}
+            </h2>
+            <p className="muted small">
+              {[active.org, place(active)].filter(Boolean).join(' · ') || 'Organisation not published'}
+            </p>
+          </div>
+        </div>
+        <div className="team-tags">
+          <Badge>{active.seasonLabel}</Badge>
+          {active.verified ? <Badge tone="good">official record</Badge> : <Badge tone="warn">number only</Badge>}
+          {active.seasonStatus === 'none' && <Badge tone="warn">no events this season</Badge>}
+        </div>
+      </section>
+
+      {hasNextMatch && <NextUp insight={insight} workspaceReady={true} sku={sku} can={can} go={navigate} team={active.number} />}
+      {sku && !hasNextMatch && (
+        <div className="atlas-event-status" role="status">
+          <span>{insightLoading ? 'Checking selected event schedule…' : insightError ? 'Selected event schedule unavailable.' : 'No next match confirmed for the selected event.'}</span>
+          <Btn variant="ghost" size="sm" onClick={() => goWithEvent('match-day')}>Open Match Day</Btn>
+        </div>
+      )}
+      {!hasNextMatch && eventPanel}
+
+      <div className="atlas-section-title"><div><div className="atlas-kicker">Performance</div><h2>Season at a glance</h2><p>Official results · alliance totals, not individual robot scores.</p></div><Btn size="sm" variant="ghost" onClick={() => goWithEvent('intelligence?tab=lab')}>Team Lab →</Btn></div>
       <section className="kpi-grid" aria-label="Season metrics">
         {history.loading && !profile ? (
           <div className="skeleton-block" aria-busy="true">Loading official season results…</div>
@@ -238,10 +253,10 @@ export default function Dashboard({ query }) {
           <ErrorBox error={history.error} onRetry={history.reload} />
         ) : profile && profile.matches > 0 ? (
           <>
-            <Stat label="Record" value={`${profile.wins}–${profile.losses}–${profile.ties}`} sub={`${profile.matches} completed matches`} title="Wins–losses–ties across completed matches with published scores." />
-            <Stat label="Adjusted win rate" value={adjusted == null ? '—' : `${Math.round(adjusted * 100)}%`} sub={`outright ${Math.round((profile.wins / profile.matches) * 100)}% · ties count half`} title="Adjusted win rate = (wins + half of ties) ÷ completed matches." />
-            <Stat label="Avg alliance score" value={fmt(profile.avgScore)} sub={`10th–90th ${fmt(profile.floor)}–${fmt(profile.ceiling)}`} title="Average combined score of the team's alliance, not the individual robot." />
-            <Stat label="Avg margin" value={`${profile.avgMargin > 0 ? '+' : ''}${fmt(profile.avgMargin)}`} sub={`opponents ${fmt(profile.avgOpp)}`} title="Alliance score minus opponent alliance score, averaged over completed matches." />
+            <Stat label="Wins–losses–ties" value={`${profile.wins}–${profile.losses}–${profile.ties}`} sub={`${profile.matches} completed matches`} title="Wins–losses–ties across completed matches with published scores." />
+            <Stat label="Win rate (ties count half)" value={adjusted == null ? '—' : `${Math.round(adjusted * 100)}%`} sub={`${Math.round((profile.wins / profile.matches) * 100)}% outright wins`} title="Adjusted win rate = (wins + half of ties) ÷ completed matches." />
+            <Stat label="Average alliance score" value={fmt(profile.avgScore)} sub={`Middle 80%: ${fmt(profile.floor)}–${fmt(profile.ceiling)}`} title="Average combined alliance score. Typical range is the 10th to 90th percentile; not individual robot scoring." />
+            <Stat label="Average score margin" value={`${profile.avgMargin > 0 ? '+' : ''}${fmt(profile.avgMargin)}`} sub={`Opponents average ${fmt(profile.avgOpp)} points`} title="Alliance score minus opponent alliance score, averaged over completed matches." />
             <Stat label="Events played" value={profile.events?.length ?? 0} sub={latest?.name || 'no completed events'} />
             <Stat label="Best alliance score" value={fmt(profile.best)} sub={`${profile.form?.[0] ? 'recent form below' : 'season high'}`} />
           </>
@@ -252,6 +267,10 @@ export default function Dashboard({ query }) {
           </div>
         )}
       </section>
+
+      {hasNextMatch && eventPanel}
+      <ToolFavorites event={sku} />
+      <ToolDirectory event={sku} />
 
       <div className="dash-grid">
         <Card
