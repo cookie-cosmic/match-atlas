@@ -56,7 +56,7 @@ try {
       if(route==='intelligence') await p.locator('.roster-table').waitFor()
       if(route==='strategy') await p.getByRole('heading',{name:'Match Predictor'}).waitFor()
       await inspect(p,width,route+' '+width)
-      assert.ok(await picker.evaluate(e=>getComputedStyle(e).appearance==='none'), 'themed picker '+route)
+      assert.ok(await picker.evaluate(e=>getComputedStyle(e).appearance==='none'&&getComputedStyle(e).backgroundRepeat==='no-repeat'), 'themed picker '+route)
       if(mobile)assert.ok(await picker.evaluate(e=>parseFloat(getComputedStyle(e).fontSize)>=16),'iOS zoom protection')
       if(route==='match'){await p.getByRole('button',{name:'Rankings',exact:true}).click();await p.locator('table').waitFor();await inspect(p,width,'rankings '+width);await p.getByRole('button',{name:'Schedule',exact:true}).click()}
       if(width===390||width===1440)await p.screenshot({path:output+'/'+route+'-'+width+'-light.png',fullPage:true})
@@ -71,6 +71,11 @@ try {
    await p.waitForFunction(()=>document.documentElement.dataset.theme==='dark')
    assert.equal(await p.locator('body').evaluate(e=>getComputedStyle(e).backgroundColor),'rgb(23, 34, 28)')
    await inspect(p,width,'dark strategy '+width)
+   for(const selection of await p.locator('select:visible').all()){
+     const css=await selection.evaluate(el=>({color:getComputedStyle(el).backgroundColor,repeat:getComputedStyle(el).backgroundRepeat}))
+     assert.equal(css.color,'rgb(34, 48, 41)','dark picker background '+width)
+     assert.equal(css.repeat,'no-repeat','singular chevron '+width)
+   }
    if(width===390||width===1440)await p.screenshot({path:output+'/strategy-'+width+'-dark.png',fullPage:true})
    await p.reload();await p.getByRole('heading',{name:'Strategy',exact:true}).waitFor()
    assert.equal(await p.evaluate(()=>document.documentElement.dataset.theme),'dark')
