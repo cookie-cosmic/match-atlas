@@ -165,6 +165,7 @@ export async function handleAtlas(req,res,parts,q,legacyAccess){
  const m=req.method,p=parts[1]||''
  try{
   // A bounded guest-wide request budget protects the single free-tier service.
+  if(p==='auth-config'&&m==='GET'){rate('guest:auth-config',120);return sendJson(res,200,store.publicAuthConfig())}
   if(p==='seasons'&&m==='GET'){
     rate('guest:seasons',120);const data=await discoverSeasons();const manual=get("SELECT value FROM meta WHERE key='atlas:active-season'")?.value
     return sendJson(res,200,{...data,...seasonSummary(data.seasons),activeOverride:manual||null})

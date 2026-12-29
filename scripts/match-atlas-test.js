@@ -76,3 +76,14 @@ test('support uses verified sender email and isolates tickets',async()=>{
  s.resolveSupport(t.id)
  assert.equal(s.ownSupport(a.uid).find(x=>x.id===t.id).status,'resolved')
 })
+
+test('public Firebase configuration rejects other projects and excludes private fields',()=>{
+ const prior=process.env.ATLAS_FIREBASE_WEB_CONFIG
+ try {
+  const cfg={projectId:s.PROJECT_ID,authDomain:s.PROJECT_ID+'.firebaseapp.com',apiKey:'public-test',appId:'test-app',private_key:'not-public'}
+  process.env.ATLAS_FIREBASE_WEB_CONFIG=JSON.stringify(cfg)
+  assert.deepEqual(s.publicAuthConfig(),{projectId:cfg.projectId,authDomain:cfg.authDomain,apiKey:cfg.apiKey,appId:cfg.appId})
+  process.env.ATLAS_FIREBASE_WEB_CONFIG=JSON.stringify({...cfg,projectId:'other-project'})
+  assert.throws(()=>s.publicAuthConfig(),{status:503})
+ }finally{if(prior===undefined)delete process.env.ATLAS_FIREBASE_WEB_CONFIG;else process.env.ATLAS_FIREBASE_WEB_CONFIG=prior}
+})

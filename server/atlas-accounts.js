@@ -2,7 +2,14 @@
 // number with membership in any legacy private workspace.
 import { db, get, run, all } from './db.js'
 import { createHash, randomUUID, randomBytes, timingSafeEqual } from 'node:crypto'
-export const PROJECT_ID = 'vexx-ana'
+export const PROJECT_ID = String(process.env.ATLAS_FIREBASE_PROJECT_ID || 'vexx-ana').trim()
+// Browser configuration is public metadata, not a service-account credential.
+export function publicAuthConfig() {
+  let cfg
+  try {cfg=JSON.parse(process.env.ATLAS_FIREBASE_WEB_CONFIG||'null')} catch {throw err(503,'Account setup unavailable.')}
+  if(!cfg||cfg.projectId!==PROJECT_ID||typeof cfg.apiKey!=='string'||!cfg.apiKey||cfg.authDomain!==PROJECT_ID+'.firebaseapp.com')throw err(503,'Account setup unavailable.')
+  return {projectId:PROJECT_ID,apiKey:cfg.apiKey,authDomain:cfg.authDomain,...(typeof cfg.appId==='string'&&cfg.appId?{appId:cfg.appId}:{})}
+}
 export const FEATURES = Object.freeze({
   prediction: { free: 2, full: 25, period: 'day' },
   scouting: { free: 1, full: 8, period: 'trial' },
@@ -40,9 +47,9 @@ export async function authenticate(header, verify = verifier) {
   let claim
   try { claim = await verify(m[1]) } catch { throw err(401, 'Your sign-in could not be verified. Sign in again.') }
   if (!claim?.uid || typeof claim.uid !== 'string' || claim.uid.length > 128 || claim.email_verified !== true || claim.firebase?.sign_in_provider !== 'google.com') throw err(403, 'A verified Google account is required.')
-  const at = nowIso()
-  run('INSERT OR IGNORE INTO atlas_accounts(uid,created_at,updated_at) VALUES(?,?,?)', claim.uid, at, at)
-  const row = get('SELECT * FROM atlas_accounts WHERE uid=?', claim.uid)
+  const at = nowIso(), identity=PROJECT_ID==='vexx-ana'?claim.uid:PROJECT_ID+':'+claim.uid
+  run('INSERT OR IGNORE INTO atlas_accounts(uid,created_at,updated_at) VALUES(?,?,?)', identity, at, at)
+  const row = get('SELECT * FROM atlas_accounts WHERE uid=?', identity)
   if (row.disabled_at) throw err(403, 'This account has been disabled.')
   const ownerEmail=String(process.env.ATLAS_OWNER_EMAIL||'').trim().toLowerCase()
   const isOwner=Boolean(ownerEmail&&typeof claim.email==='string'&&claim.email.trim().toLowerCase()===ownerEmail)

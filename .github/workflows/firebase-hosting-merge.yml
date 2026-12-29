@@ -17,6 +17,8 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
+      - run: npm run build:atlas
+      - run: node --test scripts/match-atlas-test.js
       - name: Wait for matching backend release
         run: |
           node --input-type=module <<'NODE'
@@ -24,7 +26,11 @@ jobs:
             try {
               const response = await fetch('https://override-lab.onrender.com/api/health', { signal: AbortSignal.timeout(15000) });
               const health = await response.json();
-              if (response.ok && health.ok && health.release === process.env.GITHUB_SHA) process.exit(0);
+              if (response.ok && health.ok && health.release === process.env.GITHUB_SHA) {
+                const authResponse = await fetch('https://override-lab.onrender.com/api/atlas/auth-config', { signal: AbortSignal.timeout(15000) });
+                const auth = await authResponse.json();
+                if (authResponse.ok && auth.projectId === 'match-atlas-62dfa' && auth.authDomain === 'match-atlas-62dfa.firebaseapp.com') process.exit(0);
+              }
             } catch {}
             await new Promise(resolve => setTimeout(resolve, 10000));
           }
@@ -37,3 +43,13 @@ jobs:
           channelId: live
           target: app
           projectId: vexx-ana
+      - name: Deploy Match Atlas to reserved hosting site
+        env:
+          FIREBASE_CREDENTIAL: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_VEXX_ANA }}
+        run: |
+          set -euo pipefail
+          credential="$(mktemp)"
+          trap 'rm -f "$credential"' EXIT
+          printf '%s' "$FIREBASE_CREDENTIAL" > "$credential"
+          export GOOGLE_APPLICATION_CREDENTIALS="$credential"
+          npx -y firebase-tools@latest deploy --only hosting:atlas --config firebase.atlas.json --project vexx-ana --non-interactive
