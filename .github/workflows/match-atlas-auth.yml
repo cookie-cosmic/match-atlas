@@ -1,0 +1,31 @@
+name: Match Atlas Google sign-in setup
+on:
+  push:
+    branches: [match-atlas-release]
+    paths:
+      - '.github/workflows/match-atlas-auth.yml'
+      - 'firebase.atlas-auth.json'
+permissions:
+  contents: read
+jobs:
+  configure-auth:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Enable Google provider for existing Firebase project
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_VEXX_ANA }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          cred="$(mktemp)"
+          trap 'rm -f "$cred"' EXIT
+          printf '%s' "$FIREBASE_SERVICE_ACCOUNT" > "$cred"
+          unset FIREBASE_SERVICE_ACCOUNT
+          export GOOGLE_APPLICATION_CREDENTIALS="$cred"
+          npx -y firebase-tools@latest deploy --only auth --config firebase.atlas-auth.json --project vexx-ana --non-interactive

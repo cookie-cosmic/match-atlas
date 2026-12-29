@@ -1,0 +1,16 @@
+{
+  "auth": {
+    "providers": {
+      "googleSignIn": {
+        "oAuthBrandDisplayName": "Match Atlas",
+        "supportEmail": "matchatlas.support@gmail.com",
+        "authorizedRedirectUris": [
+          "https://vexx-ana.firebaseapp.com/__/auth/handler",
+          "https://vexx-ana.web.app/__/auth/handler",
+          "https://matchatlas.web.app/__/auth/handler",
+          "https://matchatlas.firebaseapp.com/__/auth/handler"
+        ]
+      }
+    }
+  }
+}
