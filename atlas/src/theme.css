@@ -1,0 +1,203 @@
+/* Match Atlas Field Manual: common controls and responsive constraints. */
+:root {
+  color-scheme: light;
+  --text: var(--ink);
+  --accent-ink: var(--forest);
+  --control-hover: #eaece0;
+  --soft: #e9eddf;
+  --selected: #f0f4e4;
+  --table-head: #ede9dd;
+  --focus: #64846f;
+  --error-bg: #fae9e5;
+  --error-ink: #83352e;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --paper: #17221c;
+  --surface: #223029;
+  --sand: #2d3d32;
+  --line: #3d5143;
+  --forest: #1d2b23;
+  --green: #a7c3a7;
+  --muted: #b6c4b6;
+  --ink: #f5f2e8;
+  --accent-ink: #dbead6;
+  --deep: #111b15;
+  --red: #f39a9f;
+  --blue: #9ebffc;
+  --shadow: 0 6px 18px #0003;
+  --control-hover: #34483a;
+  --soft: #2b3c30;
+  --selected: #2d4130;
+  --table-head: #2c3c32;
+  --focus: #c7ee50;
+  --error-bg: #402b2b;
+  --error-ink: #ffd0ca;
+}
+html, body, #view { min-width: 0; max-width: 100%; }
+body { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+a, button, input, select, textarea { -webkit-tap-highlight-color: transparent; }
+:is(button,a,input,select,textarea):focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+button,input,select,textarea { font-family: inherit; }
+input,textarea,.search input { color: var(--ink); }
+input::placeholder,textarea::placeholder { color: var(--muted); opacity: .8; }
+
+/* Native pickers retain platform keyboard/accessibility support, but the closed
+   controls, options and active state use the same palette as the rest of Atlas. */
+select {
+  appearance: none; -webkit-appearance: none;
+  display: block; min-width: 0; max-width: 100%; width: 100%;
+  padding: 11px 35px 11px 13px;
+  min-height: 44px; border: 1px solid var(--line); border-radius: 9px;
+  background-color: var(--surface); color: var(--ink);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%2356705f' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 11px center;
+  background-size: 16px;
+  text-overflow: ellipsis; white-space: nowrap; overflow: hidden;
+  font-size: 14px; font-weight: 600; line-height: 1.4; cursor: pointer;
+  transition: background-color .15s,border-color .15s;
+}
+select.form-control,.appbar .season { padding: 10px 35px 10px 12px; color: var(--ink); }
+select:hover { border-color: var(--green); background-color: var(--control-hover); }
+select:focus-visible { border-color: var(--green); }
+select option,select optgroup { background-color: var(--surface); color: var(--ink); }
+:root[data-theme="dark"] select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%23adc9ae' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+}
+.select-field { display: flex; flex: 1 1 auto; flex-direction: column; gap: 5px; min-width: 0; max-width:100%; }
+.control-label { font-size: 11px; font-weight: 700; color: var(--muted); letter-spacing:.045em; }
+.event-select { width:100%; }
+.pageintro > div:first-child { flex: 1 1 0; min-width:0; }
+.pageintro > .row { flex:0 1 52%; min-width:0; max-width: 54%; justify-content:flex-end; }
+.pageintro > .row:empty { display:none; }
+.pageintro > .row > * { min-width:0; max-width:100%; }
+.pageintro > .row .season { width: min(100%,360px); }
+.pageintro > .row .event-select { width:100%; }
+.appbar .season { flex: 0 1 350px; width: clamp(150px,26vw,350px); max-width: 100%; min-width: 0; min-height: 38px; }
+.stats-hero .season { flex: 1 1 160px; min-width: 0; max-width: 100%; }
+.stats-hero .between > div { min-width:0; }
+
+/* Compact persistent theme control. Its icon and label also work in public views. */
+.theme-toggle { flex: 0 0 auto; display: inline-grid; place-items: center; width: 38px; height: 38px; padding: 0; border: 1px solid var(--line); border-radius: 9px; background: var(--surface); color: var(--accent-ink); }
+.theme-toggle svg { width: 19px; height: 19px; }
+.theme-toggle:hover { background: var(--control-hover); border-color: var(--green); }
+:root[data-theme="dark"] .theme-toggle { color: var(--lime); }
+:root[data-theme="dark"] .btn:not(.primary):not(.forest),:root[data-theme="dark"] .crumb strong,
+:root[data-theme="dark"] .topnav a.active,:root[data-theme="dark"] .tabs a.active,:root[data-theme="dark"] .tabs button.active,
+:root[data-theme="dark"] .mobile-brand,:root[data-theme="dark"] .truststrip b,
+:root[data-theme="dark"] .fullscreen-toggle,:root[data-theme="dark"] .mobile-app-nav a.active { color: var(--accent-ink); }
+:root[data-theme="dark"] .btn.forest { background:#3a5940; border-color:#55785b; color:#f5f4e9; }
+:root[data-theme="dark"] .hero h1 em { color: #a8c4a7; }
+:root[data-theme="dark"] .report,:root[data-theme="dark"] .nextmatch,:root[data-theme="dark"] .authleft { background: var(--deep); border: 1px solid var(--line); }
+:root[data-theme="dark"] .sidebar { background: #111b16; border-right: 1px solid var(--line); }
+:root[data-theme="dark"] .tab-selected,:root[data-theme="dark"] .table-selected { background: var(--selected); }
+:root[data-theme="dark"] .pill { background:#344539; color:#dce8d6; border-color:#4a6250; }
+:root[data-theme="dark"] .pill.live,:root[data-theme="dark"] .pill.green { background:#364d28; color:#d4f5a0; border-color:#577345; }
+:root[data-theme="dark"] .pill.warn { background:#423921; color:#f1d4a0; border-color:#64532e; }
+:root[data-theme="dark"] :is(.eventcard,.lock-card,.notice,.auth-badge,.flag,.datebox,.quota-item,.teamletter) { background: var(--soft); border-color:var(--line); color:var(--ink); }
+:root[data-theme="dark"] .page-hq .eventcard { background:var(--soft); }
+:root[data-theme="dark"] .avatar { background:#344a36; border-color:#59705a; color:var(--ink); }
+:root[data-theme="dark"] .index,:root[data-theme="dark"] .sample { color:var(--green); }
+:root[data-theme="dark"] .win,:root[data-theme="dark"] .statusdot.active { color:#a4dc9d; }
+:root[data-theme="dark"] .loss { color:#f19fa6; }
+:root[data-theme="dark"] .tie { color:#f2d18a; }
+:root[data-theme="dark"] .formchits i { background:#304735; color:#d5ecd1; }
+:root[data-theme="dark"] .formchits i.loss { background:#52343a; color:#fbb8ba; }
+:root[data-theme="dark"] .formchits i.tie { background:#4b422b; color:#f3d896; }
+:root[data-theme="dark"] .mobile-app-nav a { color:var(--muted); }
+thead { background:var(--table-head); color:var(--muted); }
+:root[data-theme="dark"] .error-message { background:var(--error-bg); color:var(--error-ink); border-color:#754b4d; }
+:root[data-theme="dark"] .google { background:#f7f8f5; color:#28362c; border-color:#c3cec1; }
+
+/* Intrinsic width constraints are the fix for mobile browser zoom-out.
+   Long event names and report tables never widen the viewport. */
+.app,.workspace,.content,.container,.pageintro,.card,.cardhead,.row,.between { min-width:0; }
+:is(.grid2,.grid3,.stats-hero,.statcols,.dash-main,.brief-layout,.insight-grid,.strategies,.toolrow,.lookup-grid) > * { min-width:0; }
+.cardhead > div, .between > div, .pageintro p, .output-list article > div { min-width:0; overflow-wrap:anywhere; }
+.pill { max-width:100%; white-space:normal; overflow-wrap:anywhere; }
+.card,.eventcard,.nextmatch,.strategy-card,.report { overflow-wrap:anywhere; }
+.scroll,.tabs { max-width:100%; min-width:0; overflow-x:auto; overscroll-behavior-x:contain; }
+.scroll table { max-width:none; }
+.bargrid,.barlabels { gap:clamp(4px,1vw,14px); }
+.barpair { min-width:0; }
+.barpair i { width:min(20px,45%); }
+@media(max-width:1000px) {
+ .appbar { gap:9px; }
+ .appbar .lookup-top span { display:none; }
+ .pageintro > .row { flex-basis:48%; max-width:52%; flex-wrap:wrap; }
+}
+@media(max-width:760px) {
+  :root[data-theme="dark"] { --paper:#17221c; --surface:#223029; --line:#3d5143; }
+  .app,.workspace,.content { width:100%; max-width:100%; min-width:0; }
+  .content { padding: 18px max(16px,env(safe-area-inset-right)) calc(90px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left)); }
+  .appbar { padding: 7px max(12px,env(safe-area-inset-right)) 7px max(12px,env(safe-area-inset-left)); gap:6px; }
+  .mobile-brand { font-size:18px; min-width:0; flex-shrink:1; }
+  .mobile-brand svg { width:27px; height:27px; flex:none; }
+  .mobile-brand span { overflow:hidden; text-overflow:ellipsis; }
+  .appbar .avatar,.appbar .lookup-top,.appbar .bell,.appbar .theme-toggle { width:36px; height:36px; flex:0 0 36px; }
+  .appbar .theme-toggle { background:transparent; border:0; }
+  .appbar .season,.appbar .fullscreen-toggle { display:none; }
+  .mobile-app-nav { padding-bottom:max(8px,env(safe-area-inset-bottom)); }
+  .pageintro > .row { display:flex; max-width:100%; width:100%; flex-basis:auto; justify-content:flex-start; margin-top:14px; gap:9px; }
+  .pageintro > .row .select-field, .pageintro > .row .season { width:100%; flex:1 0 100%; max-width:100%; }
+  .pageintro > .row > .btn { min-height:44px; }
+  .pageintro .row select,.form-control,select { font-size:16px; min-height:46px; }
+  .select-field select { width:100%; }
+  .stats-hero .between { flex-wrap:wrap; }
+  .stats-hero .season { flex-basis:100%; }
+  .grid2,.grid3,.stats-hero,.statcols,.dash-main,.brief-layout,.insight-grid,.strategies,.toolrow,.lookup-grid { grid-template-columns:minmax(0,1fr); width:100%; }
+  .metrics { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .content .tabs { width:100%; padding:0 0 2px; overflow-x:auto; }
+  .content .tabs a,.content .tabs button { flex:0 0 auto; min-height:44px; }
+  .cardhead { align-items:flex-start; }
+  .cardhead > .pill { flex:0 1 auto; }
+  .card .btn,.lock-card .btn { max-width:100%; white-space:normal; min-height:44px; }
+  .card .btn.sm { min-height:36px; }
+  .event-row { grid-template-columns:62px minmax(0,1fr); gap:12px; padding:15px; }
+  .eventcard .between { flex-wrap:wrap; }
+  .eventcard .btn { align-self:flex-start; }
+  .nextmatch .alliance b { white-space:normal; }
+  .nextmatch .row { grid-template-columns:minmax(0,1fr) minmax(0,1fr); }
+  .toast { bottom:calc(84px + env(safe-area-inset-bottom)); left:16px; right:16px; max-width:none; }
+  /* The old generic row labels incorrectly described rankings and roster data.
+     Keep dense tables inside their own scroll area, and use semantic cards
+     for the schedule and roster only. */
+  .page-match .scroll,.page-intelligence .scroll { overflow-x:auto; }
+  .page-match .scroll table,.page-intelligence .scroll table { display:table; width:100%; white-space:nowrap; }
+  .page-match .scroll thead,.page-intelligence .scroll thead { display:table-header-group; }
+  .page-match .scroll tbody,.page-intelligence .scroll tbody { display:table-row-group; }
+  .page-match .scroll tr,.page-intelligence .scroll tr { display:table-row; padding:0; border-bottom:0; }
+  .page-match .scroll td,.page-intelligence .scroll td { display:table-cell; padding:10px 9px; border-bottom:1px solid var(--line); font-weight:inherit; white-space:normal; }
+  .page-match .scroll td:nth-child(5) { display:table-cell; white-space:normal; }
+  .page-match .scroll td:nth-child(3)::before,.page-match .scroll td:nth-child(4)::before,.page-intelligence .scroll td:nth-child(n+2)::before { display:none; content:none; }
+  .page-match .scroll .match-queue,.page-intelligence .scroll .roster-table { display:block; white-space:normal; }
+  .page-match .match-queue thead,.page-intelligence .roster-table thead { display:none; }
+  .page-match .match-queue tbody,.page-intelligence .roster-table tbody { display:block; }
+  .page-match .match-queue tr { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:5px 10px; border-bottom:1px solid var(--line); padding:12px 14px; }
+  .page-match .match-queue td,.page-intelligence .roster-table td { display:block; padding:0; border:0; white-space:normal; overflow-wrap:anywhere; }
+  .page-match .match-queue td:nth-child(1) { grid-column:1; grid-row:1; }
+  .page-match .match-queue td:nth-child(2) { grid-column:2; grid-row:1; justify-self:end; align-self:center; }
+  .page-match .match-queue td:nth-child(3) { grid-column:1; grid-row:2; }
+  .page-match .match-queue td:nth-child(4) { grid-column:2; grid-row:2; justify-self:stretch; text-align:right; }
+  .page-match .match-queue td:nth-child(5) { grid-column:1/-1; grid-row:3; display:block; text-align:right; color:var(--muted); }
+  .page-match .match-queue td:nth-child(3)::before,.page-match .match-queue td:nth-child(4)::before { display:block; color:var(--muted); font-size:10px; }
+  .page-match .match-queue td:nth-child(3)::before { content:"RED ALLIANCE"; }
+  .page-match .match-queue td:nth-child(4)::before { content:"BLUE ALLIANCE"; }
+  .page-intelligence .roster-table tr { display:grid; grid-template-columns:minmax(0,1fr) auto; padding:12px 14px; gap:4px 10px; border-bottom:1px solid var(--line); }
+  .page-intelligence .roster-table td:nth-child(1) { grid-column:1; grid-row:1; }
+  .page-intelligence .roster-table td:nth-child(2) { grid-column:1; grid-row:2; }
+  .page-intelligence .roster-table td:nth-child(3) { grid-column:1; grid-row:3; color:var(--muted); font-size:11px; }
+  .page-intelligence .roster-table td:nth-child(4) { grid-column:2; grid-row:1/4; align-self:center; }
+  .strategy-card { padding:18px; }
+  .strategy-card p { font-size:14px; }
+}
+@media(max-width:360px) {
+ .appbar { gap:4px; padding-left:10px; padding-right:10px; }
+ .mobile-brand { gap:5px; font-size:16px; }
+ .mobile-brand svg { width:24px; height:24px; }
+ .appbar .avatar,.appbar .lookup-top,.appbar .bell,.appbar .theme-toggle { width:32px; height:34px; flex-basis:32px; }
+ .content { padding-left:12px; padding-right:12px; }
+ .top .brand { font-size:18px; gap:6px; }
+ .top .brand svg { width:25px; height:25px; }
+}
+@media(prefers-reduced-motion:reduce) { select,.theme-toggle { transition:none; } }
