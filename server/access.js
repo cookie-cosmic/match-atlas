@@ -1022,6 +1022,17 @@ function base32Decode(input) {
   return Buffer.from(out)
 }
 
+export function atlasOwnerTotpStep(code,now=Date.now()) {
+  const secret=ownerTotpSecret()
+  if(!secret||!/^\d{6}$/.test(code))return null
+  const candidate=Buffer.from(code)
+  for(const offset of [0,-1,1]){
+    const expected=Buffer.from(String(totpAt(secret,{offset,now})))
+    if(expected.length===candidate.length&&crypto.timingSafeEqual(expected,candidate))return Math.floor(now/30000)+offset
+  }
+  return null
+}
+
 export function totpAt(secret, { step = 30, digits = 6, offset = 0, now = Date.now() } = {}) {
   const key = base32Decode(secret)
   const counter = Math.floor(now / 1000 / step) + offset

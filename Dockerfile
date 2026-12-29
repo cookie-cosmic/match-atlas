@@ -6,6 +6,7 @@ COPY package.json package-lock.json ./
 RUN npm ci
 COPY . .
 RUN npm run build
+RUN npm prune --omit=dev --no-audit --no-fund
 
 FROM node:26-slim
 ENV NODE_ENV=production \
@@ -13,7 +14,8 @@ ENV NODE_ENV=production \
     HOST=0.0.0.0 \
     VEX_DATA_DIR=/tmp/vex
 WORKDIR /app
-# Runtime has no third-party dependencies: the server only imports Node built-ins.
+# Firebase ID-token verification uses production dependencies.
+COPY --from=build /app/node_modules ./node_modules
 COPY --from=build /app/dist ./dist
 COPY --from=build /app/server ./server
 COPY --from=build /app/shared ./shared

@@ -21,3 +21,5 @@ qa/
 .local-recovery/
 .local-api-research/
 tmp/pdfs/
+
+/dist-atlas/

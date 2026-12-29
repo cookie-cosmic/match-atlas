@@ -1,0 +1,12 @@
+# Match Atlas release checklist
+
+This release intentionally keeps existing Override Lab workspaces and the original Firebase Hosting target unchanged until the new authentication and data path are verified. Match Atlas uses the same backend, separate account tables and a separate static build.
+ 
+1. Enable Firebase Authentication for the existing `vexx-ana` project and Google provider, with the chosen public support address. Add `matchatlas.web.app` to authorized domains when the site is created. Configure the OAuth display name. Do not expose the owner email as a public support address unless approved.
+2. In Render private environment configuration, set `ATLAS_OWNER_EMAIL` to the verified Google identity and `ATLAS_OWNER_TEAM` to the requested team number. Never put owner identity or secrets in source. Set `ATLAS_SUPPORT_EMAIL` to the approved support mailbox. In-app support is private and ticket identity comes from verified Google claims; external email remains a separate inbox unless a verified integration is configured. Confirm an existing owner authenticator secret is configured; the owner console also requires TOTP proof.
+3. Confirm that the Firebase Hosting site ID `matchatlas` is available to this project's authorized account. Create it only within `vexx-ana`; never claim or change another project's site. The original Hosting target remains unchanged.
+4. Run `npm ci`, `npm run build`, `npm run build:atlas`, `npm run test:security`, and `node --test scripts/match-atlas-test.js`. Confirm backend health, official event cache, actual Google login, unauthenticated public lookup, signed-in account, owner default team and MFA, quota isolation and historical predictions against real data before promoting to production.
+5. Deploy Atlas with the authorized Firebase CLI: `firebase deploy --config firebase.atlas.json --only hosting:atlas --project vexx-ana`. The existing hosting workflow continues to deploy `app`. Do not redirect or delete the legacy site until migration is approved and working.
+6. Browser notification opt-in is supported for newly published results and upcoming matches while the app is running. Closed-app server push is not enabled; it needs a separate continuously available background sender and verified push subscriptions.
+
+No external AI keys or billing changes are required for the deterministic analysis features. Free-tier service cold starts can delay live updates; old official results are retained when upstream refresh fails. 

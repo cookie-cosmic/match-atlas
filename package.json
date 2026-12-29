@@ -29,9 +29,13 @@
     "test:dominion": "node --test scripts/dominion-test.js && node scripts/dominion-http-test.js",
     "test:dominion:browser": "node scripts/dominion-browser-test.js",
     "bench:dominion": "node --expose-gc scripts/dominion-benchmark.js",
-    "test:dominion:production": "node scripts/dominion-production-smoke.js"
+    "test:dominion:production": "node scripts/dominion-production-smoke.js",
+    "build:atlas": "vite build --config vite.atlas.config.js",
+    "dev:atlas": "vite --config vite.atlas.config.js"
   },
   "dependencies": {
+    "firebase": "^13.5.1",
+    "firebase-admin": "^14.7.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1"
   },

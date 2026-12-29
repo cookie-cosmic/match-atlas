@@ -33,7 +33,7 @@ const CORS_HEADERS = {
   'access-control-allow-methods': 'GET,POST,PUT,PATCH,DELETE,OPTIONS',
   // x-robotevents-token carries a key the user pasted into the UI; it is never stored here.
   // x-ol-session is an opaque, revocable device session; x-ol-totp is a one-time owner code.
-  'access-control-allow-headers': 'content-type,x-robotevents-token,x-ol-session,x-ol-totp',
+  'access-control-allow-headers': 'content-type,x-robotevents-token,x-ol-session,x-ol-totp,authorization,x-atlas-owner',
   'access-control-expose-headers': 'content-type',
   'access-control-max-age': '86400'
 }

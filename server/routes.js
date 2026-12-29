@@ -1,4 +1,5 @@
 import { tournamentSnapshot } from './dominion.js'
+import { handleAtlas } from './atlas-api.js'
 // HTTP API. Kept dependency-free: a plain dispatcher over a path segment list.
 import * as db from './db.js'
 import { buildEventIntelligence } from './event-intelligence.js'
@@ -160,6 +161,7 @@ async function dispatchApi(req, res, url) {
 
   try {
     const access = await resolveAccess(req)
+    if (parts[0] === 'atlas') return await handleAtlas(req, res, parts, q, access)
     const contextFeature = requiredFeature(method, parts)
     if (contextFeature && hasFeature(access, contextFeature) && hasFeature(access, 'scouting')) {
       const target = access.kind === 'team' ? workspaceTeam(access, q.get('workspaceTeam')) : access.owner && q.get('workspaceTeam') ? workspaceTeam(access, q.get('workspaceTeam')) : null
